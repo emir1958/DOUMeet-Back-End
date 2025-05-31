@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.11.35431.28
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DouMeet", "DouMeet\DouMeet.csproj", "{20B4ACD0-AF3F-46AD-BF51-D4547DB18787}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Data.Model", "Data.Model\Data.Model.csproj", "{D386291D-476E-4D08-8FEA-F9F610CDD2E7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Data", "Data\Data.csproj", "{8B5F2DB8-4A5A-4EB8-9F42-675487574BC2}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{20B4ACD0-AF3F-46AD-BF51-D4547DB18787}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{20B4ACD0-AF3F-46AD-BF51-D4547DB18787}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{20B4ACD0-AF3F-46AD-BF51-D4547DB18787}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{20B4ACD0-AF3F-46AD-BF51-D4547DB18787}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D386291D-476E-4D08-8FEA-F9F610CDD2E7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D386291D-476E-4D08-8FEA-F9F610CDD2E7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D386291D-476E-4D08-8FEA-F9F610CDD2E7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D386291D-476E-4D08-8FEA-F9F610CDD2E7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8B5F2DB8-4A5A-4EB8-9F42-675487574BC2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8B5F2DB8-4A5A-4EB8-9F42-675487574BC2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8B5F2DB8-4A5A-4EB8-9F42-675487574BC2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8B5F2DB8-4A5A-4EB8-9F42-675487574BC2}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {11942890-CF31-44B9-B02D-9BE3339782EB}
+	EndGlobalSection
+EndGlobal
