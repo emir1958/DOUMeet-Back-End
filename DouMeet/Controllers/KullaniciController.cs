@@ -14,6 +14,8 @@ using System.Text;
 using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using Newtonsoft.Json;
+using BCrypt.Net;
+using System.Security.Cryptography;
 namespace DouMeet.Controllers
 {
     [Route("api/[controller]")]
@@ -31,8 +33,10 @@ namespace DouMeet.Controllers
             _emailService = emailService;
             _configuration = configuration;
         }
-
-
+        private static string HashPassword(string password)
+        {
+            return BCrypt.Net.BCrypt.HashPassword(password);
+        }
         [HttpPost("register_step_one")]
         public async Task<IActionResult> RegisterStepOne(RegisterStepOneModel model)
         {
@@ -164,7 +168,7 @@ namespace DouMeet.Controllers
             var verificationCode = GenerateVerificationCode(4);
 
             geciciKullanici.Email = fullEmail;
-            geciciKullanici.Sifre = model.Password;
+            geciciKullanici.Sifre = HashPassword(model.Password); 
             geciciKullanici.DogrulamaKodu = verificationCode;
 
             await _context.SaveChangesAsync();
@@ -258,8 +262,14 @@ namespace DouMeet.Controllers
         public async Task<IActionResult> Login(LoginRequest loginRequest)
         {
             string email = loginRequest.Email + "@dogus.edu.tr";
-            var user = await _context.Kullanici
-                .FirstOrDefaultAsync(u => u.Email == email && u.Sifre == loginRequest.Password);
+            var user = await _context.Kullanici.FirstOrDefaultAsync(u => u.Email == email);
+
+            if (user == null || !BCrypt.Net.BCrypt.Verify(loginRequest.Password, user.Sifre))
+            {
+                return Unauthorized(new { Message = "Email veya Şifre Hatalı" });
+            }
+
+
 
             if (user == null)
             {
@@ -468,7 +478,6 @@ namespace DouMeet.Controllers
 
             return Ok("Arkadaşlık isteği gönderildi.");
         }
-
         [Authorize]
         [HttpPost("hesap-sil-dogrulama-kodu-gonder")]
         public async Task<IActionResult> HesapSilDogrulamaKoduGonder([FromBody] HesapSilModel model)
@@ -479,10 +488,14 @@ namespace DouMeet.Controllers
             var user = await _context.Kullanici.FirstOrDefaultAsync(u => u.KullaniciID == int.Parse(userId));
             if (user == null) return NotFound();
 
-            if (user.Email != model.Email || user.Sifre != model.Password)
+            // E-posta adresini "@dogus.edu.tr" ile tamamla
+            string fullEmail = model.Email.Trim() + "@dogus.edu.tr";
+
+            if (user.Email != fullEmail || !BCrypt.Net.BCrypt.Verify(model.Password, user.Sifre))
             {
                 return BadRequest(new { Message = "Email veya şifre hatalı" });
             }
+
 
             var verificationCode = GenerateVerificationCode(4);
             user.HesapSilDogrulamaKodu = verificationCode;
@@ -492,15 +505,16 @@ namespace DouMeet.Controllers
             {
                 var subject = "Hesap Silme Doğrulama Kodu";
                 var body = $"Hesabınızı silmek için doğrulama kodunuz: {verificationCode}";
-                await _emailService.SendEmailAsync(user.Email, subject, body);
+                await _emailService.SendEmailAsync(fullEmail, subject, body);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return StatusCode(500, new { Message = "Doğrulama kodu gönderilemedi" });
             }
 
             return Ok(new { Message = "Doğrulama kodu gönderildi" });
         }
+
 
         [Authorize]
         [HttpPost("hesap-sil")]
@@ -589,14 +603,15 @@ namespace DouMeet.Controllers
 
             if (user == null)
                 return BadRequest(new { Message = "Kod doğrulama başarısız." });
-            if (user.Sifre == model.NewPassword)
+            if (BCrypt.Net.BCrypt.Verify(model.NewPassword, user.Sifre))
             {
                 return BadRequest(new { Message = "Yeni şifreniz eski şifrenizle aynı olamaz." });
             }
 
+
             try
             {
-                user.Sifre = model.NewPassword;
+                user.Sifre = HashPassword(model.NewPassword);
                 user.SifreSifirlamaKodu = null;
                 await _context.SaveChangesAsync();
 
