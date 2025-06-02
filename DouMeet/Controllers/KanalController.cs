@@ -152,7 +152,9 @@ namespace DouMeet.Controllers
                     .ThenInclude(m => m.Gonderen)
                 .ToListAsync();
 
-            var sonuc = kanalMesajlari.Select(k => {
+            var sonuc = kanalMesajlari
+                .Where(k=> k.Mesajlar.Any())
+                .Select(k => {
                 var mesaj = k.Mesajlar.FirstOrDefault();
                 return new
                 {

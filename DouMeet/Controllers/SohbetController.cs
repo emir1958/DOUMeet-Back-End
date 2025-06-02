@@ -93,10 +93,12 @@ namespace DouMeet.Controllers
 
                     return new
                     {
+                        Tip=1,
                         KullaniciID = digerKullanici?.KullaniciID,
                         AdSoyad = digerKullanici?.AdSoyad,
                         ProfilResmiUrl = digerKullanici?.ProfilImageUrl,
-                        SonMesaj = mesaj.Mesajimiz
+                        SonMesaj = mesaj.Mesajimiz,
+                        GonderilenTarih = mesaj.GonderilenTarih
                     };
                 })
                 .ToList();
