@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Data.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20250123063634_UpdateKanalTableColumn2")]
-    partial class UpdateKanalTableColumn2
+    [Migration("20250601205535_GuncelDb")]
+    partial class GuncelDb
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -112,6 +112,36 @@ namespace Data.Migrations
                     b.ToTable("Kanal");
                 });
 
+            modelBuilder.Entity("Data.Model.KanalMesaj", b =>
+                {
+                    b.Property<int>("KanalMesajID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KanalMesajID"));
+
+                    b.Property<int>("GonderenId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("GonderilmeZamani")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Icerik")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("KanalId")
+                        .HasColumnType("int");
+
+                    b.HasKey("KanalMesajID");
+
+                    b.HasIndex("GonderenId");
+
+                    b.HasIndex("KanalId");
+
+                    b.ToTable("KanalMesajlari");
+                });
+
             modelBuilder.Entity("Data.Model.KatildigimizKanallar", b =>
                 {
                     b.Property<int>("ID")
@@ -158,6 +188,9 @@ namespace Data.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("HesapSilDogrulamaKodu")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("OkulNumarasi")
                         .HasColumnType("bigint");
 
@@ -165,6 +198,9 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Sifre")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SifreSifirlamaKodu")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Sinif")
@@ -192,7 +228,7 @@ namespace Data.Migrations
                     b.Property<DateTime>("GonderilenTarih")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("KullaniciID")
+                    b.Property<int?>("KullaniciID")
                         .HasColumnType("int");
 
                     b.Property<string>("Mesajimiz")
@@ -217,6 +253,25 @@ namespace Data.Migrations
                     b.Navigation("Kullanici");
                 });
 
+            modelBuilder.Entity("Data.Model.KanalMesaj", b =>
+                {
+                    b.HasOne("Data.Model.Kullanici", "Gonderen")
+                        .WithMany()
+                        .HasForeignKey("GonderenId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Data.Model.Kanal", "Kanal")
+                        .WithMany("Mesajlar")
+                        .HasForeignKey("KanalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Gonderen");
+
+                    b.Navigation("Kanal");
+                });
+
             modelBuilder.Entity("Data.Model.KatildigimizKanallar", b =>
                 {
                     b.HasOne("Data.Model.Kanal", "Kanals")
@@ -238,18 +293,16 @@ namespace Data.Migrations
 
             modelBuilder.Entity("Data.Model.Mesaj", b =>
                 {
-                    b.HasOne("Data.Model.Kullanici", "Kullanici")
+                    b.HasOne("Data.Model.Kullanici", null)
                         .WithMany("Mesajs")
-                        .HasForeignKey("KullaniciID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Kullanici");
+                        .HasForeignKey("KullaniciID");
                 });
 
             modelBuilder.Entity("Data.Model.Kanal", b =>
                 {
                     b.Navigation("KatildigimizKanallar");
+
+                    b.Navigation("Mesajlar");
                 });
 
             modelBuilder.Entity("Data.Model.Kullanici", b =>

@@ -23,6 +23,12 @@ namespace Data
         public DbSet<Mesaj> Mesaj { get; set; }
         public DbSet<KatildigimizKanallar> KatildigimizKanallar { get; set; }
         public DbSet<Arkadaslar> Arkadaslar { get; set; }
+        public DbSet<KanalMesaj> KanalMesajlari { get; set; }
+        public class KanalMesajGonderModel
+        {
+            public int KanalId { get; set; }
+            public string Icerik { get; set; }
+        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

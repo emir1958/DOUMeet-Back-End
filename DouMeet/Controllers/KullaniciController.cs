@@ -623,6 +623,39 @@ namespace DouMeet.Controllers
                 return StatusCode(500, new { Message = "Şifre güncellenemedi.", Hata = ex.Message });
             }
         }
+        [HttpPost("sifreSifirlamaKoduTekrarGonder")]
+        public async Task<IActionResult> SifreSifirlamaKoduTekrarGonder([FromBody] ResetPasswordModel model)
+        {
+            if (string.IsNullOrWhiteSpace(model.Email))
+                return BadRequest(new { Message = "Email alanı boş olamaz." });
+
+            string fullEmail = model.Email + "@dogus.edu.tr";
+            var user = await _context.Kullanici.FirstOrDefaultAsync(u => u.Email == fullEmail);
+
+            if (user == null)
+                return NotFound(new { Message = "Bu e-posta ile kayıtlı kullanıcı bulunamadı." });
+
+            var resetCode = GenerateVerificationCode(4);
+            user.SifreSifirlamaKodu = resetCode;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+
+                var subject = "Yeni Şifre Sıfırlama Kodu";
+                var body = $"Yeni şifre sıfırlama kodunuz: {resetCode}";
+                await _emailService.SendEmailAsync(fullEmail, subject, body);
+
+                return Ok(new { Message = "Yeni şifre sıfırlama kodu e-posta adresinize gönderildi." });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Kod tekrar gönderim hatası: {ex.Message}");
+                return StatusCode(500, new { Message = "Kod gönderilirken bir hata oluştu." });
+            }
+        }
+
+
 
     }
 }

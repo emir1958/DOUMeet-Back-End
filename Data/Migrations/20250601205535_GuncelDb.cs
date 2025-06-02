@@ -6,41 +6,28 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Data.Migrations
 {
     /// <inheritdoc />
-    public partial class veritabani : Migration
+    public partial class GuncelDb : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Bolum",
+                name: "GeciciKullanici",
                 columns: table => new
                 {
-                    BolumID = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    BolumAdi = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    AdSoyad = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Bolum = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Sinif = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ProfilImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Sifre = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DogrulamaKodu = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Bolum", x => x.BolumID);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Kullanici",
-                columns: table => new
-                {
-                    KullaniciID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Ad = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Soyad = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Bolum = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Sinif = table.Column<int>(type: "int", nullable: false),
-                    ProfilImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    OkulNumarasi = table.Column<int>(type: "int", nullable: false),
-                    Sifre = table.Column<string>(type: "nvarchar(max)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Kullanici", x => x.KullaniciID);
+                    table.PrimaryKey("PK_GeciciKullanici", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -49,20 +36,36 @@ namespace Data.Migrations
                 {
                     KanalID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    BolumID = table.Column<int>(type: "int", nullable: false),
                     KanalAdi = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Sinif = table.Column<int>(type: "int", nullable: false),
-                    KanalAciklamasi = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    KanalAciklamasi = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    KanalTipi = table.Column<int>(type: "int", nullable: true),
+                    ResimUrl = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Kanal", x => x.KanalID);
-                    table.ForeignKey(
-                        name: "FK_Kanal_Bolum_BolumID",
-                        column: x => x.BolumID,
-                        principalTable: "Bolum",
-                        principalColumn: "BolumID",
-                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Kullanici",
+                columns: table => new
+                {
+                    KullaniciID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AdSoyad = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Bolum = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Sinif = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ProfilImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DogrulamaKodu = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    OkulNumarasi = table.Column<long>(type: "bigint", nullable: true),
+                    Sifre = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    HesapSilDogrulamaKodu = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SifreSifirlamaKodu = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Kullanici", x => x.KullaniciID);
                 });
 
             migrationBuilder.CreateTable(
@@ -88,23 +91,28 @@ namespace Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Mesaj",
+                name: "KanalMesajlari",
                 columns: table => new
                 {
-                    MesajID = table.Column<int>(type: "int", nullable: false)
+                    KanalMesajID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Mesajimiz = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    GondericiID = table.Column<int>(type: "int", nullable: false),
-                    AliciID = table.Column<int>(type: "int", nullable: false),
-                    GonderilenTarih = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    KullaniciID = table.Column<int>(type: "int", nullable: false)
+                    KanalId = table.Column<int>(type: "int", nullable: false),
+                    GonderenId = table.Column<int>(type: "int", nullable: false),
+                    Icerik = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    GonderilmeZamani = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Mesaj", x => x.MesajID);
+                    table.PrimaryKey("PK_KanalMesajlari", x => x.KanalMesajID);
                     table.ForeignKey(
-                        name: "FK_Mesaj_Kullanici_KullaniciID",
-                        column: x => x.KullaniciID,
+                        name: "FK_KanalMesajlari_Kanal_KanalId",
+                        column: x => x.KanalId,
+                        principalTable: "Kanal",
+                        principalColumn: "KanalID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_KanalMesajlari_Kullanici_GonderenId",
+                        column: x => x.GonderenId,
                         principalTable: "Kullanici",
                         principalColumn: "KullaniciID",
                         onDelete: ReferentialAction.Cascade);
@@ -137,15 +145,42 @@ namespace Data.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "Mesaj",
+                columns: table => new
+                {
+                    MesajID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Mesajimiz = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    GondericiID = table.Column<int>(type: "int", nullable: false),
+                    AliciID = table.Column<int>(type: "int", nullable: false),
+                    GonderilenTarih = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    KullaniciID = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Mesaj", x => x.MesajID);
+                    table.ForeignKey(
+                        name: "FK_Mesaj_Kullanici_KullaniciID",
+                        column: x => x.KullaniciID,
+                        principalTable: "Kullanici",
+                        principalColumn: "KullaniciID");
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_Arkadaslar_KullaniciID",
                 table: "Arkadaslar",
                 column: "KullaniciID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Kanal_BolumID",
-                table: "Kanal",
-                column: "BolumID");
+                name: "IX_KanalMesajlari_GonderenId",
+                table: "KanalMesajlari",
+                column: "GonderenId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_KanalMesajlari_KanalId",
+                table: "KanalMesajlari",
+                column: "KanalId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_KatildigimizKanallar_KanalID",
@@ -170,6 +205,12 @@ namespace Data.Migrations
                 name: "Arkadaslar");
 
             migrationBuilder.DropTable(
+                name: "GeciciKullanici");
+
+            migrationBuilder.DropTable(
+                name: "KanalMesajlari");
+
+            migrationBuilder.DropTable(
                 name: "KatildigimizKanallar");
 
             migrationBuilder.DropTable(
@@ -180,9 +221,6 @@ namespace Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "Kullanici");
-
-            migrationBuilder.DropTable(
-                name: "Bolum");
         }
     }
 }

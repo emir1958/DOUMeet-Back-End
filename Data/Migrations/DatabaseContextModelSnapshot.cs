@@ -109,6 +109,36 @@ namespace Data.Migrations
                     b.ToTable("Kanal");
                 });
 
+            modelBuilder.Entity("Data.Model.KanalMesaj", b =>
+                {
+                    b.Property<int>("KanalMesajID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KanalMesajID"));
+
+                    b.Property<int>("GonderenId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("GonderilmeZamani")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Icerik")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("KanalId")
+                        .HasColumnType("int");
+
+                    b.HasKey("KanalMesajID");
+
+                    b.HasIndex("GonderenId");
+
+                    b.HasIndex("KanalId");
+
+                    b.ToTable("KanalMesajlari");
+                });
+
             modelBuilder.Entity("Data.Model.KatildigimizKanallar", b =>
                 {
                     b.Property<int>("ID")
@@ -155,6 +185,9 @@ namespace Data.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("HesapSilDogrulamaKodu")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("OkulNumarasi")
                         .HasColumnType("bigint");
 
@@ -162,6 +195,9 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Sifre")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SifreSifirlamaKodu")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Sinif")
@@ -214,6 +250,25 @@ namespace Data.Migrations
                     b.Navigation("Kullanici");
                 });
 
+            modelBuilder.Entity("Data.Model.KanalMesaj", b =>
+                {
+                    b.HasOne("Data.Model.Kullanici", "Gonderen")
+                        .WithMany()
+                        .HasForeignKey("GonderenId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Data.Model.Kanal", "Kanal")
+                        .WithMany("Mesajlar")
+                        .HasForeignKey("KanalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Gonderen");
+
+                    b.Navigation("Kanal");
+                });
+
             modelBuilder.Entity("Data.Model.KatildigimizKanallar", b =>
                 {
                     b.HasOne("Data.Model.Kanal", "Kanals")
@@ -243,6 +298,8 @@ namespace Data.Migrations
             modelBuilder.Entity("Data.Model.Kanal", b =>
                 {
                     b.Navigation("KatildigimizKanallar");
+
+                    b.Navigation("Mesajlar");
                 });
 
             modelBuilder.Entity("Data.Model.Kullanici", b =>
