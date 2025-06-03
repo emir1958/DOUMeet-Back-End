@@ -153,20 +153,21 @@ namespace DouMeet.Controllers
                 .ToListAsync();
 
             var sonuc = kanalMesajlari
-                .Where(k=> k.Mesajlar.Any())
+                .Where(k => k.Mesajlar.Any())
                 .Select(k => {
-                var mesaj = k.Mesajlar.FirstOrDefault();
-                return new
-                {
-                    Tip = 2, // kanal olduğunu belirtmek için
-                    ID = k.KanalID,
-                    AdSoyad = k.KanalAdi,
-                    ResimUrl = k.ResimUrl,
-                    SonMesaj = mesaj?.Icerik ?? "",
-                    GonderilenTarih = mesaj?.GonderilmeZamani,
-                    GonderenAdSoyad = mesaj?.Gonderen?.AdSoyad
-                };
-            });
+                    var mesaj = k.Mesajlar.FirstOrDefault();
+                    return new
+                    {
+                        Tip = 2, // kanal olduğunu belirtmek için
+                        ID = k.KanalID,
+                        AdSoyad = k.KanalAdi,
+                        ResimUrl = k.ResimUrl,
+                        SonMesaj = mesaj?.Icerik ?? "",
+                        GonderilenTarih = mesaj?.GonderilmeZamani,
+                        GonderenAdSoyad = mesaj?.Gonderen?.AdSoyad,
+                        GonderenId = mesaj?.GonderenId
+                    };
+                });
 
             return Ok(sonuc);
         }
