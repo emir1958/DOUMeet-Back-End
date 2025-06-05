@@ -19,6 +19,10 @@ namespace Data.Model
         public int AliciID { get; set; }
         [Required]
         public DateTime GonderilenTarih { get; set; } = DateTime.Now;
+        public bool GondericiSildiMi { get; set; } = false;
+        public bool AliciSildiMi { get; set; } = false;
+        public bool HerkestenSilindiMi { get; set; } = false;
+
 
 
     }
