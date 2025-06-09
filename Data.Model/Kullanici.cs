@@ -22,7 +22,7 @@ namespace Data.Model
         public string? Sifre { get; set; }
         public string? HesapSilDogrulamaKodu { get; set; }
         public string? SifreSifirlamaKodu { get; set; }
-
+        public string? Aciklama { get; set; }
         public virtual ICollection<Arkadaslar> Arkadaslars { get; set; }
         public virtual ICollection<KatildigimizKanallar> KatildigimizKanallars { get; set; }
         public virtual ICollection<Mesaj> Mesajs { get; set; }

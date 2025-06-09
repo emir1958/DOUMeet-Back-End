@@ -173,6 +173,9 @@ namespace Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KullaniciID"));
 
+                    b.Property<string>("Aciklama")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("AdSoyad")
                         .HasColumnType("nvarchar(max)");
 
@@ -219,11 +222,20 @@ namespace Data.Migrations
                     b.Property<int>("AliciID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("AliciSildiMi")
+                        .HasColumnType("bit");
+
                     b.Property<int>("GondericiID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("GondericiSildiMi")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("GonderilenTarih")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("HerkestenSilindiMi")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("KullaniciID")
                         .HasColumnType("int");
