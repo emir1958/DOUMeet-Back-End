@@ -145,6 +145,73 @@ namespace DouMeet.Controllers
             await _context.SaveChangesAsync();
             return NoContent();
         }
+        [HttpPost("fotograf_gonder")]
+        public async Task<IActionResult> FotografGonder([FromForm] FotografGonderDto dto)
+        {
+            var gondericiID = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+
+            if (dto.resim == null || dto.resim.Length == 0)
+                return BadRequest("Fotoğraf dosyası eksik.");
+
+            var uploads = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/uploads");
+            if (!Directory.Exists(uploads))
+                Directory.CreateDirectory(uploads);
+
+            var fileName = Guid.NewGuid().ToString() + Path.GetExtension(dto.resim.FileName);
+            var filePath = Path.Combine(uploads, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await dto.resim.CopyToAsync(stream);
+            }
+
+            var mesaj = new Mesaj
+            {
+                GondericiID = gondericiID,
+                AliciID = dto.aliciID,
+                GonderilenTarih = DateTime.Now,
+                Mesajimiz = $"[img]/uploads/{fileName}",
+            };
+
+            _context.Mesaj.Add(mesaj);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { mesaj.MesajID, mesaj.GonderilenTarih });
+        }
+
+        [HttpPost("dosya_gonder")]
+        public async Task<IActionResult> DosyaGonder([FromForm] FotografGonderDto dto) // Aynı DTO kullanılabilir
+        {
+            var gondericiID = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+
+            if (dto.resim == null || dto.resim.Length == 0)
+                return BadRequest("Dosya eksik.");
+
+            var uploads = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/uploads");
+            if (!Directory.Exists(uploads))
+                Directory.CreateDirectory(uploads);
+
+            var fileName = Guid.NewGuid().ToString() + Path.GetExtension(dto.resim.FileName);
+            var filePath = Path.Combine(uploads, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await dto.resim.CopyToAsync(stream);
+            }
+
+            var mesaj = new Mesaj
+            {
+                GondericiID = gondericiID,
+                AliciID = dto.aliciID,
+                GonderilenTarih = DateTime.Now,
+                Mesajimiz = $"[file]/uploads/{fileName}",
+            };
+
+            _context.Mesaj.Add(mesaj);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { mesaj.MesajID, mesaj.GonderilenTarih });
+        }
 
 
     }
