@@ -64,10 +64,10 @@ namespace DouMeet.Controllers
 
             var gondermesaj = new Mesaj
             {
-               GondericiID=int.Parse(kullaniciID),
-               AliciID=mesaj.AliciID,
-               GonderilenTarih=DateTime.Now,
-               Mesajimiz=mesaj.Mesajimiz,
+                GondericiID = int.Parse(kullaniciID),
+                AliciID = mesaj.AliciID,
+                GonderilenTarih = DateTime.Now,
+                Mesajimiz = mesaj.Mesajimiz,
 
             };
             _context.Mesaj.Add(gondermesaj);
