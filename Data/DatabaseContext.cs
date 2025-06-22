@@ -24,6 +24,7 @@ namespace Data
         public DbSet<KatildigimizKanallar> KatildigimizKanallar { get; set; }
         public DbSet<Arkadaslar> Arkadaslar { get; set; }
         public DbSet<KanalMesaj> KanalMesajlari { get; set; }
+        public DbSet<Engellenenler> Engellenenler { get; set; }
         public class KanalMesajGonderModel
         {
             public int KanalId { get; set; }
@@ -44,6 +45,18 @@ namespace Data
                 .HasForeignKey(kc => kc.KanalID);
             // İlgili model konfigürasyonları buraya eklenebilir.
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Engellenenler>()
+        .HasOne(e => e.EngellenenKullanici)
+        .WithMany()
+        .HasForeignKey(e => e.EngellenenKullaniciId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Engellenenler>()
+                .HasOne(e => e.EngelleyenKullanici)
+                .WithMany()
+                .HasForeignKey(e => e.EngelleyenKullaniciId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

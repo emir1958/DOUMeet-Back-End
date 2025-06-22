@@ -27,7 +27,7 @@ namespace DouMeet.Controllers
         private readonly IConfiguration _configuration;
 
 
-        public KullaniciController(DatabaseContext context, EmailService emailService,IConfiguration configuration)
+        public KullaniciController(DatabaseContext context, EmailService emailService, IConfiguration configuration)
         {
             _context = context;
             _emailService = emailService;
@@ -64,8 +64,8 @@ namespace DouMeet.Controllers
             }
             else
             {
-                fileName = "No_image.jpg"; 
-                filePath = Path.Combine(Directory.GetCurrentDirectory(),"Media", fileName);
+                fileName = "No_image.jpg";
+                filePath = Path.Combine(Directory.GetCurrentDirectory(), "Media", fileName);
 
                 if (!System.IO.File.Exists(filePath))
                 {
@@ -91,7 +91,7 @@ namespace DouMeet.Controllers
         public IActionResult KullaniciListesi()
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var kullanicilar = _context.Kullanici.Where(x=>x.KullaniciID!=int.Parse(userId)).ToList();
+            var kullanicilar = _context.Kullanici.Where(x => x.KullaniciID != int.Parse(userId)).ToList();
             return Ok(kullanicilar);
         }
         [Authorize]
@@ -168,7 +168,7 @@ namespace DouMeet.Controllers
             var verificationCode = GenerateVerificationCode(4);
 
             geciciKullanici.Email = fullEmail;
-            geciciKullanici.Sifre = HashPassword(model.Password); 
+            geciciKullanici.Sifre = HashPassword(model.Password);
             geciciKullanici.DogrulamaKodu = verificationCode;
 
             await _context.SaveChangesAsync();
@@ -200,7 +200,7 @@ namespace DouMeet.Controllers
         [HttpPost("otp_tekrar_gonder")]
         public async Task<IActionResult> OtpTekrarGonder(DogrulamaKoduModel model)
         {
-           
+
             var user = await _context.GeciciKullanici.FirstOrDefaultAsync(t => t.Email == model.Email);
             if (user == null)
             {
@@ -222,14 +222,14 @@ namespace DouMeet.Controllers
                 Console.WriteLine($"E-posta gönderim hatası: {ex.Message}");
                 return StatusCode(500, "E-posta gönderimi sırasında bir hata oluştu.");
             }
-         
+
 
             return Ok(new { Message = "Kayıt işlemi tamamlandı!" });
 
         }
         [HttpPost("verify_otp")]
         public async Task<IActionResult> OtpDogrulama(DogrulamaKoduModel model)
-        
+
         {
             var fullEmail = model.Email + "@dogus.edu.tr";
             var tempUser = await _context.GeciciKullanici.FirstOrDefaultAsync(t => t.Email == fullEmail && t.DogrulamaKodu == model.OtpCode);
@@ -247,7 +247,7 @@ namespace DouMeet.Controllers
                 Email = tempUser.Email,
                 Sifre = tempUser.Sifre,
                 ProfilImageUrl = tempUser.ProfilImageUrl,
-                DogrulamaKodu=model.OtpCode,
+                DogrulamaKodu = model.OtpCode,
             };
             _context.Kullanici.Add(kullanici);
             await _context.SaveChangesAsync();

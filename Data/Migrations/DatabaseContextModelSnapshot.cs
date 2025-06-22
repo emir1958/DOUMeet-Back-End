@@ -23,30 +23,56 @@ namespace Data.Migrations
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("Data.Model.Arkadaslar", b =>
+            {
+                b.Property<int>("ID")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                b.Property<int>("ArkadasID")
+                    .HasColumnType("int");
+
+                b.Property<int>("Durum")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("EklenmeTarihi")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("KullaniciID")
+                    .HasColumnType("int");
+
+                b.HasKey("ID");
+
+                b.HasIndex("KullaniciID");
+
+                b.ToTable("Arkadaslar");
+            });
+
+            modelBuilder.Entity("Data.Model.Engellenenler", b =>
                 {
-                    b.Property<int>("ID")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ArkadasID")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Durum")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("EklenmeTarihi")
+                    b.Property<DateTime>("EngellemeTarihi")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("KullaniciID")
+                    b.Property<int>("EngellenenKullaniciId")
                         .HasColumnType("int");
 
-                    b.HasKey("ID");
+                    b.Property<int>("EngelleyenKullaniciId")
+                        .HasColumnType("int");
 
-                    b.HasIndex("KullaniciID");
+                    b.HasKey("Id");
 
-                    b.ToTable("Arkadaslar");
+                    b.HasIndex("EngellenenKullaniciId");
+
+                    b.HasIndex("EngelleyenKullaniciId");
+
+                    b.ToTable("Engellenenler", (string)null);
                 });
 
             modelBuilder.Entity("Data.Model.GeciciKullanici", b =>
@@ -80,7 +106,7 @@ namespace Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("GeciciKullanici");
+                    b.ToTable("GeciciKullanici", (string)null);
                 });
 
             modelBuilder.Entity("Data.Model.Kanal", b =>
@@ -106,7 +132,7 @@ namespace Data.Migrations
 
                     b.HasKey("KanalID");
 
-                    b.ToTable("Kanal");
+                    b.ToTable("Kanal", (string)null);
                 });
 
             modelBuilder.Entity("Data.Model.KanalMesaj", b =>
@@ -136,8 +162,10 @@ namespace Data.Migrations
 
                     b.HasIndex("KanalId");
 
-                    b.ToTable("KanalMesajlari");
+                    b.ToTable("KanalMesajlari", (string)null);
                 });
+
+           
 
             modelBuilder.Entity("Data.Model.KatildigimizKanallar", b =>
                 {
@@ -162,7 +190,7 @@ namespace Data.Migrations
 
                     b.HasIndex("KullaniciID");
 
-                    b.ToTable("KatildigimizKanallar");
+                    b.ToTable("KatildigimizKanallar", (string)null);
                 });
 
             modelBuilder.Entity("Data.Model.Kullanici", b =>
@@ -208,7 +236,7 @@ namespace Data.Migrations
 
                     b.HasKey("KullaniciID");
 
-                    b.ToTable("Kullanici");
+                    b.ToTable("Kullanici", (string)null);
                 });
 
             modelBuilder.Entity("Data.Model.Mesaj", b =>
@@ -248,8 +276,9 @@ namespace Data.Migrations
 
                     b.HasIndex("KullaniciID");
 
-                    b.ToTable("Mesaj");
+                    b.ToTable("Mesaj", (string)null);
                 });
+
 
             modelBuilder.Entity("Data.Model.Arkadaslar", b =>
                 {
@@ -260,6 +289,25 @@ namespace Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Kullanici");
+                });
+
+            modelBuilder.Entity("Data.Model.Engellenenler", b =>
+                {
+                    b.HasOne("Data.Model.Kullanici", "EngellenenKullanici")
+                        .WithMany()
+                        .HasForeignKey("EngellenenKullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Model.Kullanici", "EngelleyenKullanici")
+                        .WithMany()
+                        .HasForeignKey("EngelleyenKullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("EngellenenKullanici");
+
+                    b.Navigation("EngelleyenKullanici");
                 });
 
             modelBuilder.Entity("Data.Model.KanalMesaj", b =>
@@ -280,6 +328,8 @@ namespace Data.Migrations
 
                     b.Navigation("Kanal");
                 });
+
+
 
             modelBuilder.Entity("Data.Model.KatildigimizKanallar", b =>
                 {
@@ -306,6 +356,8 @@ namespace Data.Migrations
                         .WithMany("Mesajs")
                         .HasForeignKey("KullaniciID");
                 });
+
+
 
             modelBuilder.Entity("Data.Model.Kanal", b =>
                 {
