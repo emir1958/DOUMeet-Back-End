@@ -139,29 +139,52 @@ namespace DouMeet.Controllers
             }
 
             // ✅ Engellediğin kullanıcıların ID’lerini al
-            var engellenenler = await _context.Engellenenler
-                .Where(e => e.EngelleyenKullaniciId == parsedUserId)
-                .Select(e => e.EngellenenKullaniciId)
-                .ToListAsync();
+            //var engellenenler = await _context.Engellenenler
+            //    .Where(e => e.EngelleyenKullaniciId == parsedUserId)
+            //    .Select(e => e.EngellenenKullaniciId)
+            //    .ToListAsync();
 
             // ✅ Arkadaş listesini getirirken engellenenleri hariç tut
-            var arkadaslistesi = await _context.Arkadaslar
-                .Where(x =>
-                    x.ArkadasID == parsedUserId &&
-                    x.Durum == 1 &&
-                    !engellenenler.Contains(x.KullaniciID) // 👈 engellediğin kullanıcıyı filtrele
-                )
-                .Include(x => x.Kullanici)
-                .Select(x => new
+           // var arkadaslistesi = await _context.Arkadaslar
+            //    .Where(x =>
+            //        (x.ArkadasID == parsedUserId||x.KullaniciID==parsedUserId) &&
+            //        x.Durum == 1 /*&&*/
+            //        //!engellenenler.Contains(x.KullaniciID) // 👈 engellediğin kullanıcıyı filtrele
+            //    )
+            //    .Include(x => x.Kullanici)
+            //    .Select(x => new
+            //    {
+            //        kullaniciID = x.KullaniciID,
+            //        arkadasID = x.ArkadasID,
+            //        adSoyad = x.Kullanici.AdSoyad,
+            //        profilImageUrl = x.Kullanici.ProfilImageUrl
+            //    })
+            //    .ToListAsync();
+
+            //return Ok(arkadaslistesi);
+
+
+                var arkadaslar = await _context.Arkadaslar
+    .Where(x => (x.KullaniciID == parsedUserId || x.ArkadasID == parsedUserId) && x.Durum == 1)
+    .ToListAsync();
+
+            var kullaniciIds = arkadaslar
+                .Select(x => x.KullaniciID == parsedUserId ? x.ArkadasID : x.KullaniciID)
+                .Distinct()
+                .ToList();
+
+            var arkadasListesi = await _context.Kullanici
+                .Where(k => kullaniciIds.Contains(k.KullaniciID))
+                .Select(k => new
                 {
-                    kullaniciID = x.KullaniciID,
-                    arkadasID = x.ArkadasID,
-                    adSoyad = x.Kullanici.AdSoyad,
-                    profilImageUrl = x.Kullanici.ProfilImageUrl
+                    kullaniciID = k.KullaniciID,
+                    adSoyad = k.AdSoyad,
+                    profilImageUrl = k.ProfilImageUrl
                 })
                 .ToListAsync();
 
-            return Ok(arkadaslistesi);
+            return Ok(arkadasListesi);
+
         }
 
 
