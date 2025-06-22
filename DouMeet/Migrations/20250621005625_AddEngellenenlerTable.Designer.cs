@@ -9,11 +9,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Data.Migrations
+namespace DouMeet.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20241217155251_veritabani")]
-    partial class veritabani
+    [Migration("20250621005625_AddEngellenenlerTable")]
+    partial class AddEngellenenlerTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -52,21 +52,60 @@ namespace Data.Migrations
                     b.ToTable("Arkadaslar");
                 });
 
-            modelBuilder.Entity("Data.Model.Bolum", b =>
+            modelBuilder.Entity("Data.Model.Engellenenler", b =>
                 {
-                    b.Property<int>("BolumID")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BolumID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("BolumAdi")
-                        .IsRequired()
+                    b.Property<DateTime>("EngellemeTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EngellenenKullaniciId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EngelleyenKullaniciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Engellenenler");
+                });
+
+            modelBuilder.Entity("Data.Model.GeciciKullanici", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdSoyad")
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("BolumID");
+                    b.Property<string>("Bolum")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.ToTable("Bolum");
+                    b.Property<string>("DogrulamaKodu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProfilImageUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Sifre")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Sinif")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GeciciKullanici");
                 });
 
             modelBuilder.Entity("Data.Model.Kanal", b =>
@@ -77,25 +116,52 @@ namespace Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KanalID"));
 
-                    b.Property<int>("BolumID")
-                        .HasColumnType("int");
-
                     b.Property<string>("KanalAciklamasi")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("KanalAdi")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Sinif")
+                    b.Property<int?>("KanalTipi")
                         .HasColumnType("int");
+
+                    b.Property<string>("ResimUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("KanalID");
 
-                    b.HasIndex("BolumID");
-
                     b.ToTable("Kanal");
+                });
+
+            modelBuilder.Entity("Data.Model.KanalMesaj", b =>
+                {
+                    b.Property<int>("KanalMesajID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KanalMesajID"));
+
+                    b.Property<int>("GonderenId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("GonderilmeZamani")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Icerik")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("KanalId")
+                        .HasColumnType("int");
+
+                    b.HasKey("KanalMesajID");
+
+                    b.HasIndex("GonderenId");
+
+                    b.HasIndex("KanalId");
+
+                    b.ToTable("KanalMesajlari");
                 });
 
             modelBuilder.Entity("Data.Model.KatildigimizKanallar", b =>
@@ -132,30 +198,37 @@ namespace Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KullaniciID"));
 
-                    b.Property<string>("Ad")
-                        .IsRequired()
+                    b.Property<string>("Aciklama")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AdSoyad")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Bolum")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("OkulNumarasi")
-                        .HasColumnType("int");
+                    b.Property<string>("DogrulamaKodu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HesapSilDogrulamaKodu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("OkulNumarasi")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("ProfilImageUrl")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Sifre")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Sinif")
-                        .HasColumnType("int");
+                    b.Property<string>("SifreSifirlamaKodu")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Soyad")
-                        .IsRequired()
+                    b.Property<string>("Sinif")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("KullaniciID");
@@ -174,13 +247,22 @@ namespace Data.Migrations
                     b.Property<int>("AliciID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("AliciSildiMi")
+                        .HasColumnType("bit");
+
                     b.Property<int>("GondericiID")
                         .HasColumnType("int");
+
+                    b.Property<bool>("GondericiSildiMi")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("GonderilenTarih")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("KullaniciID")
+                    b.Property<bool>("HerkestenSilindiMi")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("KullaniciID")
                         .HasColumnType("int");
 
                     b.Property<string>("Mesajimiz")
@@ -205,21 +287,29 @@ namespace Data.Migrations
                     b.Navigation("Kullanici");
                 });
 
-            modelBuilder.Entity("Data.Model.Kanal", b =>
+            modelBuilder.Entity("Data.Model.KanalMesaj", b =>
                 {
-                    b.HasOne("Data.Model.Bolum", "Bolums")
-                        .WithMany("Kanals")
-                        .HasForeignKey("BolumID")
+                    b.HasOne("Data.Model.Kullanici", "Gonderen")
+                        .WithMany()
+                        .HasForeignKey("GonderenId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Bolums");
+                    b.HasOne("Data.Model.Kanal", "Kanal")
+                        .WithMany("Mesajlar")
+                        .HasForeignKey("KanalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Gonderen");
+
+                    b.Navigation("Kanal");
                 });
 
             modelBuilder.Entity("Data.Model.KatildigimizKanallar", b =>
                 {
                     b.HasOne("Data.Model.Kanal", "Kanals")
-                        .WithMany()
+                        .WithMany("KatildigimizKanallar")
                         .HasForeignKey("KanalID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -237,18 +327,16 @@ namespace Data.Migrations
 
             modelBuilder.Entity("Data.Model.Mesaj", b =>
                 {
-                    b.HasOne("Data.Model.Kullanici", "Kullanici")
+                    b.HasOne("Data.Model.Kullanici", null)
                         .WithMany("Mesajs")
-                        .HasForeignKey("KullaniciID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Kullanici");
+                        .HasForeignKey("KullaniciID");
                 });
 
-            modelBuilder.Entity("Data.Model.Bolum", b =>
+            modelBuilder.Entity("Data.Model.Kanal", b =>
                 {
-                    b.Navigation("Kanals");
+                    b.Navigation("KatildigimizKanallar");
+
+                    b.Navigation("Mesajlar");
                 });
 
             modelBuilder.Entity("Data.Model.Kullanici", b =>

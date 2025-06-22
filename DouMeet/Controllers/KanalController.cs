@@ -1,9 +1,11 @@
 ﻿using Data;
 using Data.Model;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using DouMeet.Models;
 
 namespace DouMeet.Controllers
 {
@@ -80,6 +82,34 @@ namespace DouMeet.Controllers
 
             return Ok(new { message = $"Kullanıcı {user.AdSoyad}, {kanal.KanalAdi} kanalına katıldı." });
         }
-       
+        [HttpGet("detay/{kanalId}")]
+        public async Task<IActionResult> KanalDetay(int kanalId)
+        {
+            var kanal = await _context.Kanal
+                .Include(k => k.Mesajlar)
+                .ThenInclude(m => m.Gonderen)
+                .FirstOrDefaultAsync(k => k.KanalID == kanalId);
+
+            if (kanal == null)
+                return NotFound(new { Message = "Kanal bulunamadı." });
+
+            return Ok(new
+            {
+                kanal.KanalID,
+                kanal.KanalAdi,
+                kanal.ResimUrl,
+                Mesajlar = kanal.Mesajlar
+                    .OrderBy(m => m.GonderilmeZamani)
+                    .Select(m => new
+                    {
+                        m.KanalMesajID,
+                        m.Icerik,
+                        m.GonderilmeZamani,
+                        m.GonderenId,
+                        m.Gonderen.AdSoyad,
+                        m.Gonderen.ProfilImageUrl
+                    })
+            });
+        }
     }
 }

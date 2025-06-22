@@ -123,7 +123,6 @@ namespace DouMeet.Controllers
 
             return Ok(new { Message = "Arkadaşlık isteği kabul edildi." });
         }
-
         [Authorize]
         [HttpGet("arkadas_listesi")]
         public async Task<IActionResult> ArkadasListesi()
@@ -139,23 +138,32 @@ namespace DouMeet.Controllers
                 return BadRequest(new { Message = "Kullanıcı ID'si geçersiz." });
             }
 
-            var arkadaslistesi = _context.Arkadaslar
-     .Where(x =>
-         (x.ArkadasID == int.Parse(userId))
-         && x.Durum == 1)
-     .Include(x => x.Kullanici) 
-     .Select(x => new
-     {
-         x.KullaniciID,
-         x.ArkadasID,
-         AdSoyad = x.Kullanici.AdSoyad,
-         ProfilImageUrl = x.Kullanici.ProfilImageUrl 
-     })
-     .ToList();
+            // ✅ Engellediğin kullanıcıların ID’lerini al
+            var engellenenler = await _context.Engellenenler
+                .Where(e => e.EngelleyenKullaniciId == parsedUserId)
+                .Select(e => e.EngellenenKullaniciId)
+                .ToListAsync();
 
+            // ✅ Arkadaş listesini getirirken engellenenleri hariç tut
+            var arkadaslistesi = await _context.Arkadaslar
+                .Where(x =>
+                    x.ArkadasID == parsedUserId &&
+                    x.Durum == 1 &&
+                    !engellenenler.Contains(x.KullaniciID) // 👈 engellediğin kullanıcıyı filtrele
+                )
+                .Include(x => x.Kullanici)
+                .Select(x => new
+                {
+                    kullaniciID = x.KullaniciID,
+                    arkadasID = x.ArkadasID,
+                    adSoyad = x.Kullanici.AdSoyad,
+                    profilImageUrl = x.Kullanici.ProfilImageUrl
+                })
+                .ToListAsync();
 
             return Ok(arkadaslistesi);
         }
+
 
         [HttpDelete("arkadas_sil/{arkadasId}")]
         public async Task<IActionResult> ArkadasSil(int arkadasId)

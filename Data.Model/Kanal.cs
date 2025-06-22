@@ -16,6 +16,7 @@ namespace Data.Model
         public int? KanalTipi { get; set; }
         public string? ResimUrl { get; set; }
         public virtual ICollection<KatildigimizKanallar> KatildigimizKanallar { get; set; } = new List<KatildigimizKanallar>();
+        public ICollection<KanalMesaj> Mesajlar { get; set; }
 
     }
 }
