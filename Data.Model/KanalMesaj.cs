@@ -20,7 +20,7 @@ namespace Data.Model
 
         public DateTime GonderilmeZamani { get; set; } = DateTime.Now;
 
-        // Navigation Properties
+
         [ForeignKey("GonderenId")]
         public Kullanici Gonderen { get; set; }
 

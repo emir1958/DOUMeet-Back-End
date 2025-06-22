@@ -27,7 +27,7 @@ namespace DouMeet.Controllers
         private readonly IConfiguration _configuration;
 
 
-        public KullaniciController(DatabaseContext context, EmailService emailService,IConfiguration configuration)
+        public KullaniciController(DatabaseContext context, EmailService emailService, IConfiguration configuration)
         {
             _context = context;
             _emailService = emailService;
@@ -64,8 +64,8 @@ namespace DouMeet.Controllers
             }
             else
             {
-                fileName = "No_image.jpg"; 
-                filePath = Path.Combine(Directory.GetCurrentDirectory(),"Media", fileName);
+                fileName = "No_image.jpg";
+                filePath = Path.Combine(Directory.GetCurrentDirectory(), "Media", fileName);
 
                 if (!System.IO.File.Exists(filePath))
                 {
@@ -91,7 +91,7 @@ namespace DouMeet.Controllers
         public IActionResult KullaniciListesi()
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var kullanicilar = _context.Kullanici.Where(x=>x.KullaniciID!=int.Parse(userId)).ToList();
+            var kullanicilar = _context.Kullanici.Where(x => x.KullaniciID != int.Parse(userId)).ToList();
             return Ok(kullanicilar);
         }
         [Authorize]
@@ -168,7 +168,7 @@ namespace DouMeet.Controllers
             var verificationCode = GenerateVerificationCode(4);
 
             geciciKullanici.Email = fullEmail;
-            geciciKullanici.Sifre = HashPassword(model.Password); 
+            geciciKullanici.Sifre = HashPassword(model.Password);
             geciciKullanici.DogrulamaKodu = verificationCode;
 
             await _context.SaveChangesAsync();
@@ -200,7 +200,7 @@ namespace DouMeet.Controllers
         [HttpPost("otp_tekrar_gonder")]
         public async Task<IActionResult> OtpTekrarGonder(DogrulamaKoduModel model)
         {
-           
+
             var user = await _context.GeciciKullanici.FirstOrDefaultAsync(t => t.Email == model.Email);
             if (user == null)
             {
@@ -222,14 +222,14 @@ namespace DouMeet.Controllers
                 Console.WriteLine($"E-posta gönderim hatası: {ex.Message}");
                 return StatusCode(500, "E-posta gönderimi sırasında bir hata oluştu.");
             }
-         
+
 
             return Ok(new { Message = "Kayıt işlemi tamamlandı!" });
 
         }
         [HttpPost("verify_otp")]
         public async Task<IActionResult> OtpDogrulama(DogrulamaKoduModel model)
-        
+
         {
             var fullEmail = model.Email + "@dogus.edu.tr";
             var tempUser = await _context.GeciciKullanici.FirstOrDefaultAsync(t => t.Email == fullEmail && t.DogrulamaKodu == model.OtpCode);
@@ -247,7 +247,7 @@ namespace DouMeet.Controllers
                 Email = tempUser.Email,
                 Sifre = tempUser.Sifre,
                 ProfilImageUrl = tempUser.ProfilImageUrl,
-                DogrulamaKodu=model.OtpCode,
+                DogrulamaKodu = model.OtpCode,
             };
             _context.Kullanici.Add(kullanici);
             await _context.SaveChangesAsync();
@@ -393,6 +393,8 @@ namespace DouMeet.Controllers
 
             return Ok(userProfile);
         }
+
+
 
         [Authorize]
         [HttpPost("updateUserProfile")]
@@ -723,101 +725,101 @@ namespace DouMeet.Controllers
                 return StatusCode(500, new { Message = "Kod gönderilirken bir hata oluştu." });
             }
         }
-     //   [Authorize]
-     //   [HttpPost("engelle")]
-     //   public async Task<IActionResult> Engelle([FromBody] int engellenecekKullaniciId)
-     //   {
-     //       var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-     //       if (userId == null)
-     //           return Unauthorized();
+        [Authorize]
+        [HttpPost("engelle")]
+        public async Task<IActionResult> Engelle([FromBody] int engellenecekKullaniciId)
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (userId == null)
+                return Unauthorized();
 
-     //       int currentUserId = int.Parse(userId);
+            int currentUserId = int.Parse(userId);
 
-     //       if (currentUserId == engellenecekKullaniciId)
-     //           return BadRequest(new { Message = "Kendinizi engelleyemezsiniz." });
+            if (currentUserId == engellenecekKullaniciId)
+                return BadRequest(new { Message = "Kendinizi engelleyemezsiniz." });
 
-     //       var hedefKullanici = await _context.Kullanici.FirstOrDefaultAsync(u => u.KullaniciID == engellenecekKullaniciId);
-     //       if (hedefKullanici == null)
-     //           return NotFound(new { Message = "Engellenmek istenen kullanıcı bulunamadı." });
+            var hedefKullanici = await _context.Kullanici.FirstOrDefaultAsync(u => u.KullaniciID == engellenecekKullaniciId);
+            if (hedefKullanici == null)
+                return NotFound(new { Message = "Engellenmek istenen kullanıcı bulunamadı." });
 
-     //       var zatenEngellenmis = await _context.Engellenenler
-     //           .AnyAsync(e => e.EngelleyenKullaniciId == currentUserId && e.EngellenenKullaniciId == engellenecekKullaniciId);
-     //       if (zatenEngellenmis)
-     //           return BadRequest(new { Message = "Bu kullanıcı zaten engellenmiş." });
+            var zatenEngellenmis = await _context.Engellenenler
+                .AnyAsync(e => e.EngelleyenKullaniciId == currentUserId && e.EngellenenKullaniciId == engellenecekKullaniciId);
+            if (zatenEngellenmis)
+                return BadRequest(new { Message = "Bu kullanıcı zaten engellenmiş." });
 
-     //       // Arkadaşlık varsa sil
-     //       var arkadaslik = await _context.Arkadaslar
-     //.FirstOrDefaultAsync(a =>
-     //    (a.KullaniciID == currentUserId && a.ArkadasID == engellenecekKullaniciId) ||
-     //    (a.KullaniciID == engellenecekKullaniciId && a.ArkadasID == currentUserId));
+            // Arkadaşlık varsa sil
+            var arkadasliklar = await _context.Arkadaslar
+         .Where(a =>
+             (a.KullaniciID == currentUserId && a.ArkadasID == engellenecekKullaniciId) ||
+             (a.KullaniciID == engellenecekKullaniciId && a.ArkadasID == currentUserId))
+         .ToListAsync();
+
+            if (arkadasliklar.Any())
+            {
+                _context.Arkadaslar.RemoveRange(arkadasliklar);
+            }
 
 
-     //       if (arkadaslik != null)
-     //       {
-     //           _context.Arkadaslar.Remove(arkadaslik);
-     //       }
+            var engelleme = new Engellenenler
+            {
+                EngelleyenKullaniciId = currentUserId,
+                EngellenenKullaniciId = engellenecekKullaniciId,
+                EngellemeTarihi = DateTime.UtcNow
+            };
 
-     //       // Engelleme işlemi
-     //       var engelleme = new Engellenenler
-     //       {
-     //           EngelleyenKullaniciId = currentUserId,
-     //           EngellenenKullaniciId = engellenecekKullaniciId,
-     //           EngellemeTarihi = DateTime.UtcNow
-     //       };
+            _context.Engellenenler.Add(engelleme);
+            await _context.SaveChangesAsync();
 
-     //       _context.Engellenenler.Add(engelleme);
-     //       await _context.SaveChangesAsync();
+            return Ok(new { Message = "Kullanıcı başarıyla engellendi." });
+        }
 
-     //       return Ok(new { Message = "Kullanıcı başarıyla engellendi." });
-     //   }
+        [Authorize]
+        [HttpPost("engeli-kaldir")]
+        public async Task<IActionResult> EngeliKaldir([FromBody] int engellenenKullaniciId)
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (userId == null)
+                return Unauthorized();
 
-     //   [Authorize]
-     //   [HttpPost("engeli-kaldir")]
-     //   public async Task<IActionResult> EngeliKaldir([FromBody] int engellenenKullaniciId)
-     //   {
-     //       var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-     //       if (userId == null)
-     //           return Unauthorized();
+            int currentUserId = int.Parse(userId);
 
-     //       int currentUserId = int.Parse(userId);
+            var engelKaydi = await _context.Engellenenler
+                .FirstOrDefaultAsync(e => e.EngelleyenKullaniciId == currentUserId && e.EngellenenKullaniciId == engellenenKullaniciId);
 
-     //       var engelKaydi = await _context.Engellenenler
-     //           .FirstOrDefaultAsync(e => e.EngelleyenKullaniciId == currentUserId && e.EngellenenKullaniciId == engellenenKullaniciId);
+            if (engelKaydi == null)
+            {
+                return NotFound(new { Message = "Bu kullanıcı engellenmemiş." });
+            }
 
-     //       if (engelKaydi == null)
-     //       {
-     //           return NotFound(new { Message = "Bu kullanıcı engellenmemiş." });
-     //       }
+            _context.Engellenenler.Remove(engelKaydi);
+            await _context.SaveChangesAsync();
 
-     //       _context.Engellenenler.Remove(engelKaydi);
-     //       await _context.SaveChangesAsync();
+            return Ok(new { Message = "Kullanıcının engeli kaldırıldı." });
+        }
 
-     //       return Ok(new { Message = "Kullanıcının engeli kaldırıldı." });
-     //   }
+        [Authorize]
+        [HttpGet("engellenenler")]
+        public async Task<IActionResult> EngellenenleriGetir()
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (userId == null)
+                return Unauthorized();
 
-     //   [Authorize]
-     //   [HttpGet("engellenenler")]
-     //   public async Task<IActionResult> EngellenenleriGetir()
-     //   {
-     //       var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-     //       if (userId == null)
-     //           return Unauthorized();
+            int currentUserId = int.Parse(userId);
 
-     //       int currentUserId = int.Parse(userId);
+            var engellenenler = await _context.Engellenenler
+                .Include(e => e.EngellenenKullanici)
+                .Where(e => e.EngelleyenKullaniciId == currentUserId)
+                .Select(e => new
+                {
+                    e.EngellenenKullanici.KullaniciID,
+                    e.EngellenenKullanici.AdSoyad,
+                    e.EngellenenKullanici.ProfilImageUrl
+                })
+                .ToListAsync();
 
-     //       var engellenenler = await _context.Engellenenler
-     //           .Include(e => e.EngellenenKullanici)
-     //           .Where(e => e.EngelleyenKullaniciId == currentUserId)
-     //           .Select(e => new
-     //           {
-     //               e.EngellenenKullanici.KullaniciID,
-     //               e.EngellenenKullanici.AdSoyad,
-     //               e.EngellenenKullanici.ProfilImageUrl
-     //           })
-     //           .ToListAsync();
-
-     //       return Ok(engellenenler);
-     //   }
+            return Ok(engellenenler);
+        }
         [Authorize]
         [HttpPost("sifreDegistir")]
         public async Task<IActionResult> SifreDegistir([FromBody] SifreGuncelleModel sifreGuncelleModel)
